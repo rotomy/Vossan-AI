@@ -23,3 +23,10 @@
 ## Camera & User Privacy
 - Posture & Ergonomics mirror runs strictly in-browser (`navigator.mediaDevices.getUserMedia`) and never transmits video frames.
 - Controlled AI context privacy toggles (`preferences.aiPrivacy`) govern which local categories are summarized when invoking AI features.
+
+
+## Admin Moderation Endpoints (`/api/admin/*`)
+
+- Every `/api/admin/*` endpoint MUST sit behind **Cloudflare Access with MFA required** in production.
+- The Worker verifies `ADMIN_MODERATION_SECRET` using constant-time comparison (fail-closed `503` when unset, `403` when invalid).
+- `Cf-Access-Authenticated-User-Email` is trusted ONLY after verifying the signed `Cf-Access-Jwt-Assertion` JWT signature, `iss` (`CF_ACCESS_TEAM_DOMAIN`), and `aud` (`CF_ACCESS_AUD`) against Cloudflare Access JWKS; otherwise the email header is ignored and audit logs record `actor = 'admin-secret'`.

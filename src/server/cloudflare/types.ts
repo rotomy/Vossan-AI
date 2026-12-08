@@ -89,6 +89,11 @@ export interface MeridianWorkerEnv {
   TURNSTILE_EXPECTED_HOSTNAME?: string;
   /** During the current free feature-preview release, defaults to 'true' */
   PREVIEW_PREMIUM_FREE_FOR_ALL?: string;
+  /** Launch region-gating & paid-tier feature flags (all default false / fail-closed) */
+  ALLOW_EEA_UK_CLOUD?: string;
+  ALLOW_EEA_UK_COMMUNITY?: string;
+  CERTIFIED_CMP_ACTIVE?: string;
+  ENABLE_PAID_PREMIUM?: string;
 
   // Gemini Model Pool & Timeout Overrides
   MERIDIAN_GEMINI_ENABLE_MODELS?: string;
