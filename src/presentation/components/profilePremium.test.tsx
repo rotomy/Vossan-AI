@@ -216,7 +216,7 @@ describe('Meridian UI Rendering — Profile Plan Section, E2EE Panel & AdSense F
     );
 
     assert.match(html, /Current Plan: Free/);
-    assert.match(html, /Upgrade to Premium · Paid Subscriptions Not Available Yet/);
+    assert.match(html, /Paid Premium \(\$0\.99\/mo\) · Coming Soon/);
     assert.match(html, /data-testid="upgrade-to-premium-unavailable"/);
     assert.match(html, /AI provider API keys and model usage charges are completely separate/i);
     assert.match(html, /data-testid="premium-purchase-declaration"/);

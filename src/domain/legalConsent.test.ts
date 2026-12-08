@@ -137,7 +137,7 @@ describe('legalConsent — public policy catalog integrity & route exemptions', 
       data_retention: '/legal/data-retention',
     };
 
-    assert.equal(LEGAL_POLICY_CATALOG.length, 6);
+    assert.equal(LEGAL_POLICY_CATALOG.length, 9);
     for (const [id, route] of Object.entries(expectedRoutes)) {
       const policy = getLegalPolicyById(id as LegalPolicyDefinition['id']);
       assert.ok(policy, `Missing policy: ${id}`);

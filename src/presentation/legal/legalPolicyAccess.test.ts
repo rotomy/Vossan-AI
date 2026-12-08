@@ -48,14 +48,14 @@ describe('legalPolicyAccess — public routes, navigation, footer, onboarding, s
     assert.match(appShellSource, /<LegalAcceptanceGate\b/);
   });
 
-  it('src/presentation/components/LegalFooter.tsx renders links to /legal, all 6 policy routes, and /settings#privacy-consent', () => {
+  it('src/presentation/components/LegalFooter.tsx renders links to /legal, all 9 policy routes, and /settings#privacy-consent', () => {
     const footerSource = readRepoFile('src/presentation/components/LegalFooter.tsx');
 
     assert.match(footerSource, /to="\/legal"/);
     assert.match(footerSource, /LEGAL_POLICY_CATALOG\.map\(/);
     assert.match(footerSource, /to=\{policy\.route\}/);
     assert.match(footerSource, /to="\/settings#privacy-consent"/);
-    assert.equal(LEGAL_POLICY_CATALOG.length, 6);
+    assert.equal(LEGAL_POLICY_CATALOG.length, 9);
   });
 
   it('welcome consent dialog renders an unchecked welcome-terms-checkbox and the landing page keeps LegalFooter', () => {

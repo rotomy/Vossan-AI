@@ -140,7 +140,7 @@ describe('Cloudflare Pages Frontend + Service Binding API Proxy', () => {
         workerHandler.fetch(input instanceof Request ? input : new Request(input, init), workerEnv),
     };
 
-    const regReq = new Request(`${PREVIEW_ORIGIN}/api/auth/register`, {
+    const regReq = Object.assign(new Request(`${PREVIEW_ORIGIN}/api/auth/register`, {
       method: 'POST',
       headers: {
         Origin: PREVIEW_ORIGIN,
@@ -152,8 +152,10 @@ describe('Cloudflare Pages Frontend + Service Binding API Proxy', () => {
         password: 'StrongPagesPassword123!',
         displayName: 'Pages Tester',
         termsAcceptance: PAGES_PROXY_TERMS_ACCEPTANCE,
+        birthYear: 1995,
+        birthMonth: 6,
       }),
-    });
+    }), { cf: { country: 'US' } });
     const regRes = await onRequest({ request: regReq, env: { MERIDIAN_API: serviceBinding } });
     assert.equal(regRes.status, 201);
     assert.ok(regRes.headers.get('cache-control')?.includes('no-store'));
