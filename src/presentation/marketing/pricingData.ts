@@ -17,16 +17,15 @@ export const FREE_PREMIUM_FEATURES = [
 ] as const;
 
 export const PAID_PREMIUM_FEATURES = [
-  'Everything in Free Premium — Multi-Device Sync, E2EE sensitive sync, Leaderboard, and Community',
-  'Zero advertising across all screens and zero ad scripts loaded',
-  '$0.99 USD/month billed monthly in advance via Stripe Checkout (auto-renews monthly)',
-  'Cancel anytime in one click via Manage Billing (Stripe Billing Portal) or email support',
-  'Cloud account data export and permanent cloud account deletion controls included',
+  'Coming Soon — not active at launch (no checkout or payment details collected)',
+  'Planned: Everything in Free Premium with zero advertising across all screens',
+  'Planned price: $0.99 USD/month billed monthly when enabled',
+  'Self-serve cancellation and cloud data export/deletion included when launched',
 ] as const;
 
 
 export const PLAN_SUMMARY = [
   { id: 'free', name: 'Free Plan', price: '$0', cadence: 'local', tag: 'Local-first · No account', blurb: 'The full workspace on your device. Zero ads, open source.' },
-  { id: 'free-premium', name: 'Free Premium', price: '$0', cadence: 'ad-supported', tag: '13+ · Non-personalized ads', blurb: 'Hosted sync, Leaderboard and Community, supported by non-personalized ads.' },
-  { id: 'paid-premium', name: 'Paid Premium', price: '$0.99/mo', cadence: 'ad-free', tag: 'Ad-free · Monthly', blurb: 'Everything in Free Premium with zero advertising. Cancel anytime.' },
+  { id: 'free-premium', name: 'Free Premium', price: '$0', cadence: 'ad-supported', tag: 'US-First · Non-personalized ads', blurb: 'Hosted sync, nickname Leaderboard, and age-segmented text-only Community.' },
+  { id: 'paid-premium', name: 'Paid Premium', price: '$0.99/mo', cadence: 'coming-soon', tag: 'Coming Soon · Ad-free', blurb: 'Coming Soon. Ad-free monthly plan is gated off at launch.' },
 ] as const;

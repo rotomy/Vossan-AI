@@ -4,11 +4,10 @@
  * Architecture guarantees:
  * - Invoked ONLY for `/api/*` requests (enforced by `public/_routes.json` -> `dist/_routes.json`).
  * - Static HTML, JS, CSS, fonts, icons, PWA files, and SPA routes never invoke this Function.
- * - Forwards requests directly to the existing Vossan AI backend Worker via Cloudflare Service Binding
- *   (`env.MERIDIAN_API`), preserving method, path, query string, headers, cookies, CSRF headers,
- *   streaming SSE bodies, and `Set-Cookie` headers verbatim.
- * - Zero duplicate auth, CSRF, D1, Durable Object, or business logic.
- * - Zero logging of credentials, session cookies, API keys, or private payloads.
+ * - Reads `request.cf?.country`, strips any client-supplied `X-Vossan-Country` header,
+ *   and forwards the edge-derived country via `X-Vossan-Country` to the Worker.
+ * - Preserves method, path, query string, cookies, CSRF headers, streaming SSE bodies,
+ *   and `Set-Cookie` headers verbatim.
  */
 
 export interface ServiceBindingFetcher {
@@ -19,15 +18,31 @@ export interface PagesApiProxyEnv {
   MERIDIAN_API?: ServiceBindingFetcher;
 }
 
+export interface CloudflareRequestProperties {
+  country?: string;
+}
+
+export type PagesRequest = Request & {
+  cf?: CloudflareRequestProperties;
+};
+
 export interface PagesFunctionContext {
-  request: Request;
+  request: PagesRequest;
   env: PagesApiProxyEnv;
 }
 
 const NO_STORE_CACHE_CONTROL = 'no-store, no-cache, must-revalidate, private';
+const TRUSTED_COUNTRY_HEADER = 'X-Vossan-Country';
+
+function deriveEdgeCountry(request: PagesRequest): string {
+  const raw = request.cf?.country;
+  if (typeof raw !== 'string') return 'XX';
+  const normalized = raw.trim().toUpperCase();
+  return /^[A-Z0-9]{2}$/.test(normalized) ? normalized : 'XX';
+}
 
 export async function forwardApiRequest(
-  request: Request,
+  request: PagesRequest,
   env: PagesApiProxyEnv,
 ): Promise<Response> {
   if (!env.MERIDIAN_API || typeof env.MERIDIAN_API.fetch !== 'function') {
@@ -48,7 +63,13 @@ export async function forwardApiRequest(
     );
   }
 
-  const upstreamResponse = await env.MERIDIAN_API.fetch(request);
+  // Strip any client-supplied country header and forward the Cloudflare edge-derived country.
+  const forwardedHeaders = new Headers(request.headers);
+  forwardedHeaders.delete(TRUSTED_COUNTRY_HEADER);
+  forwardedHeaders.set(TRUSTED_COUNTRY_HEADER, deriveEdgeCountry(request));
+
+  const forwardedRequest = new Request(request, { headers: forwardedHeaders });
+  const upstreamResponse = await env.MERIDIAN_API.fetch(forwardedRequest);
 
   // Preserve status, Set-Cookie, and streaming bodies verbatim; ensure API responses are never cached.
   if (upstreamResponse.headers.has('cache-control')) {
