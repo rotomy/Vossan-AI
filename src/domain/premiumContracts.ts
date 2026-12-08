@@ -127,6 +127,8 @@ export interface EntitlementStorePort {
 
 export type DevicePlatform = 'web' | 'pwa_desktop' | 'pwa_mobile';
 
+import type { AgeBand } from './ageBand';
+
 export interface AuthenticatedAccount {
   readonly userId: string;
   readonly accountIdHash: string;
@@ -141,6 +143,9 @@ export interface AuthenticatedAccount {
   readonly hasPremiumEntitlement: boolean;
   readonly subscriptionStatus: SubscriptionStatus;
   readonly createdAtIso: string;
+  readonly ageBand?: AgeBand;
+  readonly healthDataSyncConsented?: boolean;
+  readonly leaderboardOptedIn?: boolean;
 }
 
 export interface DeviceRevokeResponse {

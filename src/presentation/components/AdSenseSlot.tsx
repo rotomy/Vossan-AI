@@ -28,6 +28,26 @@ export const AdSenseSlot: React.FC<{
   const insRef = useRef<HTMLModElement | null>(null);
   const pushedSlotRef = useRef<string | null>(null);
   const [slotState, setSlotState] = useState<AdSlotState>('disabled');
+  const [regionAdsAllowed, setRegionAdsAllowed] = useState<boolean>(false);
+
+  useEffect(() => {
+    let active = true;
+    if (!services.ads.enabled || !experience.shouldShowAds) {
+      setRegionAdsAllowed(false);
+      return;
+    }
+    fetch('/api/region-status', { credentials: 'same-origin' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { adsAllowed?: boolean } | null) => {
+        if (active) setRegionAdsAllowed(data?.adsAllowed === true);
+      })
+      .catch(() => {
+        if (active) setRegionAdsAllowed(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [services.ads.enabled, experience.shouldShowAds]);
 
   const meta = services.ads.getPlacement(placementId);
   const config = services.adAvailability.getConfig(localState.adConsentGranted);
@@ -36,6 +56,7 @@ export const AdSenseSlot: React.FC<{
   const canRenderAd =
     services.ads.enabled === true &&
     experience.shouldShowAds &&
+    regionAdsAllowed &&
     localState.adConsentGranted &&
     Boolean(config.publisherId && slotId) &&
     classificationStatus !== 'ad_blocked' &&
