@@ -174,6 +174,8 @@ export class HttpPremiumBackendAdapter implements PremiumBackendPort {
     deviceLabel: string;
     platform: DevicePlatform;
     termsAcceptance: TermsAcceptanceProof;
+    birthYear?: number;
+    birthMonth?: number;
   }) {
     const payload = {
       email: params.email,
@@ -186,6 +188,8 @@ export class HttpPremiumBackendAdapter implements PremiumBackendPort {
       // Always transmitted: registration requires Terms acceptance and the server rejects
       // any request that omits it.
       termsAcceptance: params.termsAcceptance,
+      birthYear: params.birthYear,
+      birthMonth: params.birthMonth,
     };
     return this.requestJson<{
       user: AuthenticatedAccount;
