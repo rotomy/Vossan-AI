@@ -29,7 +29,22 @@ export type SensitiveOptInEntityType =
   | 'reflection'
   | 'coach_conversation';
 
-export type SyncEntityType = CoreSyncEntityType | SensitiveOptInEntityType;
+export type HealthOptInEntityType =
+  | 'workout'
+  | 'nutrition_log'
+  | 'wellbeing_log';
+
+export const HEALTH_SYNC_ENTITY_TYPES: ReadonlySet<string> = new Set<HealthOptInEntityType>([
+  'workout',
+  'nutrition_log',
+  'wellbeing_log',
+]);
+
+export function isHealthSyncEntityType(entityType: string): entityType is HealthOptInEntityType {
+  return HEALTH_SYNC_ENTITY_TYPES.has(entityType);
+}
+
+export type SyncEntityType = CoreSyncEntityType | SensitiveOptInEntityType | HealthOptInEntityType;
 
 export interface SyncPrivacyOptIn {
   readonly syncReflections: boolean;
@@ -185,6 +200,9 @@ export const ENTITY_CONFLICT_POLICIES: Readonly<Record<SyncEntityType, SyncConfl
   calendar_event: 'server_wins',
   preferences: 'server_wins',
   focus_settings: 'server_wins',
+  workout: 'server_wins',
+  nutrition_log: 'server_wins',
+  wellbeing_log: 'server_wins',
 };
 
 export function getDefaultConflictPolicy(entityType: SyncEntityType): SyncConflictResolutionPolicy {
